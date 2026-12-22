@@ -5,6 +5,23 @@
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-22
+
+### Added
+- ♻️ 프롬프트 캐시에 마지막 미스의 추정 원인 표시 (`prompt_cache.last_miss_cause.causes`, v2.1.260+) —
+  `miss 2 (tools changed)`. 미스가 0이거나 원인이 없으면 숨김. 터미널이 좁으면 💭·📁 다음에 숨김
+
+### Changed
+- 📦 분모를 `used_percentage`의 실제 기준으로 표시 — v2.1.336부터 백분율이 auto-compact window 기준이라
+  `302,843 / 1,000,000 (76%)`처럼 분모와 맞지 않던 문제. 토큰 수와 백분율로 기준을 역산해
+  `302,843 / 400,000 (76%)`로 표시하고, 모델 크기도 400K도 아니면 `~500,000`처럼 추정값임을 표시.
+  이전 버전이거나 auto-compact가 꺼져 있으면 그대로 `context_window_size`
+- README에 📦 백분율의 기준(v2.1.336 변경) 설명 추가, 예시를 Opus 5.6 기준으로 갱신
+
+### Fixed
+- 터미널 폭 여유를 2열에서 6열로 — Claude Code가 양옆에 쓰는 4열과 `padding: 1`의 2열을 모두 빼지 않아
+  줄 끝이 Claude Code에 의해 잘릴 수 있던 문제
+
 ## [3.5.1] - 2026-11-21
 
 ### Added
@@ -164,7 +181,8 @@
 - `/session-status:status` 슬래시 명령어
 - `skills/session-status/SKILL.md` 스킬 정의
 
-[Unreleased]: https://github.com/clauzewitz/claude-lynceus/compare/v3.5.1...HEAD
+[Unreleased]: https://github.com/clauzewitz/claude-lynceus/compare/v3.6.0...HEAD
+[3.6.0]: https://github.com/clauzewitz/claude-lynceus/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/clauzewitz/claude-lynceus/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/clauzewitz/claude-lynceus/compare/v3.4.2...v3.5.0
 [3.4.2]: https://github.com/clauzewitz/claude-lynceus/compare/v3.4.1...v3.4.2
