@@ -1,4 +1,4 @@
-# 📊 Claude Lynceus v3.5
+# 📊 Claude Lynceus v3.6
 
 Claude Code 터미널 하단에 **항상 표시되는 상태 바(최대 4줄)**를 추가하는 플러그인입니다.
 
@@ -7,10 +7,10 @@ Claude Code 터미널 하단에 **항상 표시되는 상태 바(최대 4줄)**�
 넓은 터미널(`COLUMNS` 120)에서의 출력입니다. 좁은 터미널에서는 [터미널 폭 맞춤](#터미널-폭-맞춤)을 참고하세요.
 
 ```
-👤 주인 · 📌 statusline-v34 | 🤖 Opus 5.5 🚀 | ⚡ high | 🎭 security-reviewer | 💰 $13.86
-🌿 feature/DPDD-2206 🌲 feature-xyz +1932 -73 | 🔀 #1234 ✓ | 📦 128,000 / 200,000 (64%)
+👤 주인 · 📌 statusline-v34 | 🤖 Opus 5.6 🚀 | ⚡ high | 🎭 security-reviewer | 💰 $13.86
+🌿 feature/DPDD-2206 🌲 feature-xyz +1932 -73 | 🔀 #1234 ✓ | 📦 256,000 / 400,000 (64%)
 ⏱️ 5h ████░░░░░░ 45% reset 16:06 | 7d ████░░░░░░ 41% reset 8/14 09:00
-📁 clauzewitz/claude-lynceus | ⏳ 1h23m | 📥 cache 112k · new 16k | ♻️ warm 42m · hit 91% | 💭 thinking
+📁 clauzewitz/claude-lynceus | ⏳ 1h23m | 📥 cache 240k · new 16k | ♻️ warm 42m · hit 91% | 💭 thinking
 ```
 
 ---
@@ -38,7 +38,25 @@ Claude Code 터미널 하단에 **항상 표시되는 상태 바(최대 4줄)**�
 | +/- | 코드 변경량 | `cost.total_lines_added/removed` | 0이면 자동 숨김 |
 | 🔀 | 열린 PR | `pr.number`, `pr.url`, `pr.review_state`, `pr.kind` | OSC 8 클릭 링크, GitLab MR은 `!번호`, 없으면 숨김 |
 | 📦 | 토큰 사용량 | `total_input_tokens` | 쉼표 포맷. `used_percentage`와 같은 입력 토큰 기준 (출력 토큰 제외) |
-| | 전체 토큰 / 백분율 | `context_window_size`, `used_percentage` | 색상 변동 |
+| | 기준 토큰 / 백분율 | `context_window_size`, `used_percentage` | 색상 변동. 분모는 백분율의 기준이 되는 크기 ([📦 기준 토큰](#-기준-토큰)) |
+
+#### 📦 기준 토큰
+
+Claude Code v2.1.336부터 `used_percentage`는 모델의 context window가 아니라 **auto-compact window**(자동 압축 기준) 대비
+백분율입니다. auto-compact가 꺼져 있거나 그 이전 버전이면 `context_window_size` 대비 백분율입니다. 1M 모델 대부분은
+auto-compact window 기본값이 약 400K라서(v2.1.334+), 같은 토큰 수라도 이전 버전보다 백분율이 높게 나옵니다.
+
+auto-compact window 크기는 입력 JSON에 없으므로 토큰 수와 백분율로 역산해 분모로 표시합니다.
+
+| 조건 (위에서부터 적용) | 분모 | 예시 |
+|------------------------|------|------|
+| 백분율이 없거나 0, 또는 토큰이 0 | `context_window_size` | `0 / 1,000,000 (0%)` |
+| `context_window_size`가 백분율과 ±1%p 안에서 맞음 | `context_window_size` | `200,000 / 1,000,000 (20%)` |
+| 400,000이 백분율과 ±1%p 안에서 맞음 | 400,000 | `302,843 / 400,000 (76%)` |
+| 그 외 (`/autocompact 500k` 등) | 역산값을 1만 단위로 반올림, `~` 표시 | `250,000 / ~500,000 (50%)` |
+
+백분율이 정수라서 사용률이 몇 % 이하인 세션 초반에는 분모가 실제와 다를 수 있고, 토큰이 늘면 맞춰집니다.
+정확한 값은 `/autocompact`로 확인하세요.
 
 ### Line 3 — Rate Limit
 
@@ -56,7 +74,7 @@ Claude Code 터미널 하단에 **항상 표시되는 상태 바(최대 4줄)**�
 | 📁 | 저장소 | `workspace.repo.owner`, `workspace.repo.name` | `origin` 리모트 기준 `owner/repo`, 없으면 숨김 |
 | ⏳ | 세션 경과 시간 | `cost.total_duration_ms` | `45s` / `12m` / `1h23m`. resume을 넘어 누적되며 세션이 실행 중이지 않은 시간은 제외 |
 | 📥 | 컨텍스트 세부 | `context_window.current_usage` | `cache` = 캐시 읽기(`cache_read_input_tokens`), `new` = 새 입력(`input_tokens` + `cache_creation_input_tokens`). `8.5k` / `82k` / `1.2M` 형식(버림). v2.0.70+ |
-| ♻️ | 프롬프트 캐시 | `prompt_cache.warm`, `expires_at`, `hit_ratio`, `misses`, `caching_observed` | `warm 42m`(만료까지 남은 시간) 또는 `cold`, `hit` = 캐시 적중률(반올림), `miss` = 캐시 미스 횟수(0이면 숨김). v2.1.251+ |
+| ♻️ | 프롬프트 캐시 | `prompt_cache.warm`, `expires_at`, `hit_ratio`, `misses`, `last_miss_cause`, `caching_observed` | `warm 42m`(만료까지 남은 시간) 또는 `cold`, `hit` = 캐시 적중률(반올림), `miss` = 캐시 미스 횟수(0이면 숨김), 괄호 안은 마지막 미스의 추정 원인(예: `miss 2 (tools changed)`, v2.1.260+, 원인을 모르면 숨김). v2.1.251+ |
 | 💭 | Extended thinking | `thinking.enabled` | 켜져 있을 때만 표시. v2.1.119+ |
 
 표시할 값이 하나도 없으면 **줄 전체가 숨겨집니다**. Line 3(Rate Limit)이 없으면 이 줄이 3번째 줄에 표시됩니다.
@@ -113,8 +131,8 @@ effort를 지원하지 않는 모델에서는 필드 자체가 오지 않아 세
 
 ### 터미널 폭 맞춤
 
-Claude Code는 터미널 폭을 `COLUMNS` 환경변수로 넘겨줍니다(v2.1.153+). 줄이 `COLUMNS - 2`열보다 넓으면
-(2열은 `padding` 여유) 아래 순서대로 세그먼트를 숨기고, 그래도 넘치면 줄 끝을 잘라 `…`를 붙입니다.
+Claude Code는 터미널 폭을 `COLUMNS` 환경변수로 넘겨줍니다(v2.1.153+). 줄이 `COLUMNS - 6`열보다 넓으면
+(Claude Code가 양옆에 쓰는 4열 + 설치 기본값 `padding: 1`의 양옆 2열) 아래 순서대로 세그먼트를 숨기고, 그래도 넘치면 줄 끝을 잘라 `…`를 붙입니다.
 규칙은 "설정·식별 정보를 먼저, 계속 바뀌는 수치는 나중에" 숨기는 것입니다. `COLUMNS`가 없으면 모든 세그먼트를 그대로 표시합니다.
 
 | 줄 | 항상 표시 | 숨기는 순서 (앞쪽부터 먼저) |
@@ -122,24 +140,24 @@ Claude Code는 터미널 폭을 `COLUMNS` 환경변수로 넘겨줍니다(v2.1.1
 | Line 1 | 👤 사용자, 🤖 모델, 💰 비용 | 🎭 Agent → 📌 세션명 → ⚡ Effort → 🚀 Fast mode |
 | Line 2 | 🌿 브랜치, 📦 토큰 | worktree 이름 → 🌲 worktree → 🔀 PR → +/- 변경량 |
 | Line 3 | 5h 사용률 (5h가 없으면 7d) | 7d 리셋 시각 → 5h 리셋 시각 → 7d 사용률 |
-| Line 4 | 없음 (모두 숨겨지면 줄 숨김) | 💭 thinking → 📁 저장소 → ⏳ 경과 시간 → 📥 컨텍스트 세부 → ♻️ 프롬프트 캐시 |
+| Line 4 | 없음 (모두 숨겨지면 줄 숨김) | 💭 thinking → 📁 저장소 → 캐시 미스 원인 → ⏳ 경과 시간 → 📥 컨텍스트 세부 → ♻️ 프롬프트 캐시 |
 
 `COLUMNS` 80:
 
 ```
-👤 주인 · 📌 statusline-v34 | 🤖 Opus 5.5 🚀 | ⚡ high | 💰 $13.86
-🌿 feature/DPDD-2206 🌲 +1932 -73 | 🔀 #1234 ✓ | 📦 128,000 / 200,000 (64%)
+👤 주인 · 📌 statusline-v34 | 🤖 Opus 5.6 🚀 | ⚡ high | 💰 $13.86
+🌿 feature/DPDD-2206 +1932 -73 | 🔀 #1234 ✓ | 📦 256,000 / 400,000 (64%)
 ⏱️ 5h ████░░░░░░ 45% reset 16:06 | 7d ████░░░░░░ 41% reset 8/14 09:00
-⏳ 1h23m | 📥 cache 112k · new 16k | ♻️ warm 42m · hit 91%
+⏳ 1h23m | 📥 cache 240k · new 16k | ♻️ warm 42m · hit 91%
 ```
 
 `COLUMNS` 60:
 
 ```
-👤 주인 | 🤖 Opus 5.5 🚀 | ⚡ high | 💰 $13.86
-🌿 feature/DPDD-2206 | 📦 128,000 / 200,000 (64%)
+👤 주인 | 🤖 Opus 5.6 🚀 | ⚡ high | 💰 $13.86
+🌿 feature/DPDD-2206 | 📦 256,000 / 400,000 (64%)
 ⏱️ 5h ████░░░░░░ 45% reset 16:06 | 7d ████░░░░░░ 41%
-⏳ 1h23m | 📥 cache 112k · new 16k | ♻️ warm 42m · hit 91%
+📥 cache 240k · new 16k | ♻️ warm 42m · hit 91%
 ```
 
 표시 폭은 이모지와 한글 등 동아시아 전각 문자를 2열, 나머지를 1열로 계산합니다. 터미널이 모호한 폭의
@@ -176,7 +194,7 @@ Claude 닉네임을 사용하려면 `~/.claude/settings.json`에 추가하세요
   - v2.1.119+ : ⚡ Effort 레벨
   - v2.1.145+ : 🔀 PR 정보 (GitLab MR은 v2.1.234+)
   - v2.1.153+ : 터미널 폭 맞춤 (`COLUMNS`)
-  - v2.1.251+ : ♻️ 프롬프트 캐시
+  - v2.1.251+ : ♻️ 프롬프트 캐시 (미스 원인은 v2.1.260+)
   - 그 이하 버전에서도 동작하며, 지원하지 않는 세그먼트만 자동으로 숨겨집니다
 - **jq** (권장) 또는 **Python 3** (jq 없으면 자동 경량 모드)
 

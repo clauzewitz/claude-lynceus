@@ -33,7 +33,7 @@ GRY=$'\033[90m'
 #   pr:           open PR for the current branch; pr.kind is "mr" for GitLab (v2.1.234+)
 #   worktree:     workspace.git_worktree (linked git worktree) or worktree.name (--worktree session)
 #   current_usage: null before the first API call and after /compact; cache reads vs new input
-#   prompt_cache: v2.1.251+, absent until the first API response
+#   prompt_cache: v2.1.251+, absent until the first API response; last_miss_cause v2.1.260+
 #   agent.name:   only with the --agent flag or agent settings
 eval "$(echo "$input" | jq -r '
   def clean: tostring | gsub("[[:cntrl:]]"; "");
@@ -71,6 +71,7 @@ eval "$(echo "$input" | jq -r '
   @sh "PC_EXPIRES=\(.prompt_cache | obj | .expires_at | int)",
   @sh "PC_HIT=\(.prompt_cache | obj | .hit_ratio | if type == "number" then . * 100 + 0.5 | floor else -1 end)",
   @sh "PC_MISSES=\(.prompt_cache | obj | .misses | int)",
+  @sh "PC_CAUSE=\(.prompt_cache | obj | .last_miss_cause | obj | .causes | if type == "array" then map(strings) else [] end | join(", ") | gsub("_"; " ") | clean)",
   @sh "AGENT=\(.agent | obj | .name // "" | clean)"
 ')"
 
@@ -80,6 +81,23 @@ USED=$INPUT_TOK
 
 # ── Format cost ───────────────────────────────────────────────────────
 COST_FMT=$(printf '%.2f' "$COST" 2>/dev/null || echo "0.00")
+
+# ── Context window behind used_percentage ─────────────────────────────
+# Since v2.1.336 used_percentage counts against the auto-compact window, which
+# the JSON doesn't carry, so work it out from tokens and percentage. The
+# percentage is a whole number, so any window within ±1 point fits: prefer the
+# model's window (older versions, auto-compact off), then the 400K default,
+# else show the estimate rounded to 10K and marked with "~".
+fits_pct() { (( USED * 100 <= $1 * (PCT + 1) && USED * 100 >= $1 * (PCT - 1) )); }
+TOTAL_MARK=""
+if (( PCT > 0 && USED > 0 )) && ! fits_pct "$TOTAL"; then
+  if fits_pct 400000; then
+    TOTAL=400000
+  else
+    TOTAL=$(( (USED * 100 / PCT + 5000) / 10000 * 10000 ))
+    TOTAL_MARK="~"
+  fi
+fi
 
 # ── Format numbers with commas ────────────────────────────────────────
 fmt() { echo "$1" | rev | sed 's/[0-9]\{3\}/&,/g' | rev | sed 's/^,//'; }
@@ -271,6 +289,7 @@ fi
 # cold: expired or no cache tokens in the last response. Hidden when
 # prompt_cache is absent or no response this session reported cache tokens.
 PC_STR=""
+PC_CAUSE_STR=""   # likely cause of the last miss, v2.1.260+
 if [ "$PC_ON" = "true" ]; then
   PC_LEFT=$(( PC_EXPIRES - $(date +%s) ))
   if [ "$PC_WARM" = "true" ] && [ "$PC_LEFT" -gt 0 ]; then
@@ -280,6 +299,7 @@ if [ "$PC_ON" = "true" ]; then
   fi
   [ "$PC_HIT" -ge 0 ] 2>/dev/null && PC_STR+=" ${DIM}·${RST} ${GRY}hit${RST} ${PC_HIT}%"
   [ "$PC_MISSES" -gt 0 ] 2>/dev/null && PC_STR+=" ${DIM}·${RST} ${GRY}miss${RST} ${PC_MISSES}"
+  [ "$PC_MISSES" -gt 0 ] 2>/dev/null && [ -n "$PC_CAUSE" ] && PC_CAUSE_STR=" ${GRY}(${PC_CAUSE})${RST}"
 fi
 
 # ── Build PR segment (OSC 8 hyperlink when a URL is available) ───────
@@ -306,7 +326,8 @@ fi
 # Claude Code passes the terminal width in COLUMNS (v2.1.153+). Without it
 # every segment is shown as is. With it, a line that is too wide drops its
 # optional segments, highest drop rank first, and is cut with "…" if it
-# still does not fit. Two columns are left for the status line padding.
+# still does not fit. Six columns are left free: the four Claude Code asks for
+# plus the installed status line padding (1) on each side.
 
 # Widths are measured by walking the UTF-8 bytes, so index bytes, not chars
 LC_ALL=C
@@ -314,7 +335,7 @@ LC_ALL=C
 BUDGET=""
 case "$COLUMNS" in
   ''|*[!0-9]*) ;;
-  *) BUDGET=$(( COLUMNS - 2 )); (( BUDGET < 1 )) && BUDGET=1 ;;
+  *) BUDGET=$(( COLUMNS - 6 )); (( BUDGET < 1 )) && BUDGET=1 ;;
 esac
 
 # Display width of $1, skipping CSI (colors) and OSC (hyperlink) escapes.
@@ -459,7 +480,7 @@ seg_add 0 "" "${BLD}${GRN}🌿 ${BRANCH}${RST}"
 [ -n "$WORKTREE" ] && [ "$WORKTREE" != "$BRANCH" ] && seg_add 4 "" " ${GRY}${WORKTREE}${RST}"
 seg_add 1 " " "$LINES_STR"
 seg_add 2 " ${DIM}|${RST} " "$PR_STR"
-seg_add 0 " ${DIM}|${RST} " "${CTX_CLR}📦 ${USED_FMT} / ${TOTAL_FMT} (${PCT}%)${RST}"
+seg_add 0 " ${DIM}|${RST} " "${CTX_CLR}📦 ${USED_FMT} / ${TOTAL_MARK}${TOTAL_FMT} (${PCT}%)${RST}"
 fit_line; LINE2=$LINE
 
 # Line 3: ⏱️ 5h bar % reset | 7d bar % reset — hidden when no rate limit data
@@ -482,11 +503,12 @@ fi
 # Line 4: 📁 repo | ⏳ elapsed | 📥 cache · new | ♻️ prompt cache | 💭 thinking
 # — hidden when empty
 seg_reset
-[ -n "$REPO_STR" ] && seg_add 4 "" "${BLD}📁${RST} ${CYN}${REPO_STR}${RST}"
+[ -n "$REPO_STR" ] && seg_add 5 "" "${BLD}📁${RST} ${CYN}${REPO_STR}${RST}"
 [ -n "$DUR_STR" ] && seg_add 3 " ${DIM}|${RST} " "${BLD}⏳${RST} ${DUR_STR}"
 [ -n "$CTX_DETAIL_STR" ] && seg_add 2 " ${DIM}|${RST} " "${BLD}📥${RST} ${CTX_DETAIL_STR}"
 [ -n "$PC_STR" ] && seg_add 1 " ${DIM}|${RST} " "${BLD}♻️${RST} ${PC_STR}"
-[ "$THINKING" = "true" ] && seg_add 5 " ${DIM}|${RST} " "${BLD}💭${RST} ${GRY}thinking${RST}"
+seg_add 4 "" "$PC_CAUSE_STR"
+[ "$THINKING" = "true" ] && seg_add 6 " ${DIM}|${RST} " "${BLD}💭${RST} ${GRY}thinking${RST}"
 fit_line; LINE4=$LINE
 
 # ══════════════════════════════════════════════════════════════════════
