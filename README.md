@@ -216,9 +216,9 @@ bash scripts/install.sh
 ```
 
 자동으로 수행하는 작업:
-1. jq / Python 확인 (없으면 경량 모드 적용)
-2. Claude 닉네임 입력 (선택)
-3. 스크립트를 `~/.claude/`에 복사
+1. jq 확인 (없으면 경량 모드 적용)
+2. 스크립트를 `~/.claude/`에 복사
+3. Claude 닉네임 입력 (선택)
 4. `~/.claude/settings.json`에 설정 추가 (기존 설정 백업)
 
 ### 방법 2: 수동 설치
@@ -343,14 +343,18 @@ bash scripts/release.sh major
 
 # 직접 버전 지정
 bash scripts/release.sh 3.5.0
+
+# 모든 확인에 y로 답하고 실행 (입력을 받을 수 없는 환경, push와 GitHub 릴리스까지 진행)
+bash scripts/release.sh minor --yes
 ```
 
 릴리즈 스크립트가 자동으로 수행하는 작업:
 1. `plugin.json`의 version 필드 업데이트
 2. `CHANGELOG.md`의 [Unreleased]를 새 버전으로 이동
-3. `git commit -m "release: v{version}"`
+3. `git commit -m "release: v{version}"` (위 두 파일만 커밋)
 4. `git tag -a v{version}`
-5. push 여부 확인 후 실행
+5. push 여부 확인 후 현재 브랜치와 새 태그만 push
+6. push했으면 `CHANGELOG.md`의 해당 버전 내용으로 GitHub 릴리스 생성 (`gh` 필요, 없거나 인증이 안 되어 있으면 수동 명령 안내)
 
 ## 트러블슈팅
 

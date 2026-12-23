@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+### Changed
+- `release.sh` — 모든 확인에 y로 답하는 `--yes`(`-y`) 옵션과 GitHub 릴리스 생성 단계 추가, 새 버전 태그만 push,
+  태그 메시지를 `vX.Y.Z`로 통일. 입력을 받을 수 없으면 커밋·태그를 만들기 전에 안내하고 중단.
+  릴리스 커밋에는 `plugin.json`과 `CHANGELOG.md`만 담고, 미리 staged된 다른 파일은 staged 상태로 남김.
+  push가 실패하면 "push 완료"로 넘어가지 않고 종료 코드 1로 중단
+
 ## [3.6.0] - 2026-12-22
 
 ### Added
