@@ -8,7 +8,7 @@ Claude Code 터미널 하단에 **항상 표시되는 상태 바(최대 4줄)**�
 
 ```
 👤 주인 · 📌 statusline-v34 | 🤖 Opus 5.6 🚀 | ⚡ high | 🎭 security-reviewer | 💰 $13.86
-🌿 feature/DPDD-2206 🌲 feature-xyz +1932 -73 | 🔀 #1234 ✓ | 📦 256,000 / 400,000 (64%)
+🌿 feature/user-auth 🌲 feature-xyz +1932 -73 | 🔀 #1234 ✓ | 📦 256,000 / 400,000 (64%)
 ⏱️ 5h ████░░░░░░ 45% reset 16:06 | 7d ████░░░░░░ 41% reset 8/14 09:00
 📁 clauzewitz/claude-lynceus | ⏳ 1h23m | 📥 cache 240k · new 16k | ♻️ warm 42m · hit 91% | 💭 thinking
 ```
@@ -146,7 +146,7 @@ Claude Code는 터미널 폭을 `COLUMNS` 환경변수로 넘겨줍니다(v2.1.1
 
 ```
 👤 주인 · 📌 statusline-v34 | 🤖 Opus 5.6 🚀 | ⚡ high | 💰 $13.86
-🌿 feature/DPDD-2206 +1932 -73 | 🔀 #1234 ✓ | 📦 256,000 / 400,000 (64%)
+🌿 feature/user-auth +1932 -73 | 🔀 #1234 ✓ | 📦 256,000 / 400,000 (64%)
 ⏱️ 5h ████░░░░░░ 45% reset 16:06 | 7d ████░░░░░░ 41% reset 8/14 09:00
 ⏳ 1h23m | 📥 cache 240k · new 16k | ♻️ warm 42m · hit 91%
 ```
@@ -155,7 +155,7 @@ Claude Code는 터미널 폭을 `COLUMNS` 환경변수로 넘겨줍니다(v2.1.1
 
 ```
 👤 주인 | 🤖 Opus 5.6 🚀 | ⚡ high | 💰 $13.86
-🌿 feature/DPDD-2206 | 📦 256,000 / 400,000 (64%)
+🌿 feature/user-auth | 📦 256,000 / 400,000 (64%)
 ⏱️ 5h ████░░░░░░ 45% reset 16:06 | 7d ████░░░░░░ 41%
 📥 cache 240k · new 16k | ♻️ warm 42m · hit 91%
 ```
