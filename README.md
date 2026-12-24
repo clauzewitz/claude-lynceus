@@ -216,10 +216,24 @@ bash scripts/install.sh
 ```
 
 자동으로 수행하는 작업:
-1. jq 확인 (없으면 경량 모드 적용)
+1. jq 확인 (없으면 Python 3를 사용하는 경량 모드 적용, 둘 다 없으면 안내)
 2. 스크립트를 `~/.claude/`에 복사
 3. Claude 닉네임 입력 (선택)
-4. `~/.claude/settings.json`에 설정 추가 (기존 설정 백업)
+4. `~/.claude/settings.json`에 설정과 닉네임 추가 (기존 설정 백업)
+
+다른 도구의 `statusLine`이 이미 있으면 현재 설정을 보여 주고 바꿀지 묻습니다. 기본값은 바꾸지 않음이며,
+거절해도 스크립트 복사와 입력한 닉네임 저장은 적용됩니다. 터미널 입력을 받을 수 없으면 바꾸지 않고 종료 코드 2로 끝납니다.
+묻지 않고 바꾸려면 옵션을 붙이세요:
+
+```bash
+bash scripts/install.sh --replace-statusline
+```
+
+`settings.json`이 심볼릭 링크이면 링크는 그대로 두고 원본 파일을 수정합니다. 백업은 원본이 있는 폴더가 아니라
+항상 `~/.claude/settings.json.backup.*`에 만듭니다.
+
+`settings.json`이 이미 있는데 jq와 Python 3가 모두 없거나, 올바른 JSON이 아니거나, 쓸 수 없으면
+파일을 수정하지 않고 직접 추가할 내용을 출력한 뒤 종료 코드 1로 끝납니다.
 
 ### 방법 2: 수동 설치
 
@@ -261,6 +275,15 @@ Claude Code를 재시작하면 상태 바가 표시됩니다.
 ```bash
 bash scripts/uninstall.sh
 ```
+
+자동으로 수행하는 작업:
+1. `~/.claude/settings.json`에서 `statusLine`과 닉네임(`CLAUDE_USER_NICK`) 제거 (기존 설정 백업, 다른 도구의 `statusLine`은 유지)
+2. `~/.claude/`에 복사한 스크립트와 캐시 파일 삭제
+
+jq와 Python 3가 모두 없거나, `settings.json`이 올바른 JSON이 아니거나, 쓸 수 없어서 설정을 제거하지 못하면
+아무것도 삭제하지 않고 직접 지울 항목을 출력한 뒤 종료 코드 1로 끝납니다.
+설치할 때 바꾼 다른 도구의 `statusLine`은 되돌리지 않습니다. 필요하면 설치할 때 만든 `~/.claude/settings.json.backup.*`에서
+`statusLine` 항목을 `settings.json`으로 옮기세요.
 
 ---
 

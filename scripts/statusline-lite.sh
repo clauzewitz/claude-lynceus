@@ -1,6 +1,6 @@
 #!/bin/bash
 # ══════════════════════════════════════════════════════════════════════
-# claude-lynceus v3.4 LITE — no jq required (uses Python 3), up to 4 lines
+# claude-lynceus LITE — no jq required (uses Python 3), up to 4 lines
 #
 # Line 1: 👤 User · 📌 Session | 🤖 Model 🚀 | ⚡ Effort | 🎭 Agent | 💰 Cost
 # Line 2: 🌿 Branch 🌲 worktree | +added -removed | 🔀 PR | 📦 used / total (%)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ══════════════════════════════════════════════════════════════════════
-# claude-lynceus v3.4 — Dan Does Code style statusline (up to 4 lines)
+# claude-lynceus — Dan Does Code style statusline (up to 4 lines)
 #
 # Line 1: 👤 User · 📌 Session | 🤖 Model 🚀 | ⚡ Effort | 🎭 Agent | 💰 Cost
 # Line 2: 🌿 Branch 🌲 worktree | +added -removed | 🔀 PR | 📦 used / total (%)

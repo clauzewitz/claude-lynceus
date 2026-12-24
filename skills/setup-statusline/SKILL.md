@@ -31,43 +31,47 @@ hides its optional segments, settings and identifiers first, so it fits.
 
 ## Installation Steps
 
-1. Copy the statusline script to `~/.claude/`:
+1. Run the installer bundled with this plugin:
 
 ```bash
-# Find the plugin's script location and copy it
-PLUGIN_DIR=$(find ~/.claude/plugins -name "claude-lynceus" -type d 2>/dev/null | head -1)
-if [ -n "$PLUGIN_DIR" ]; then
-  cp "$PLUGIN_DIR/scripts/statusline.sh" ~/.claude/lynceus-statusline.sh
-else
-  echo "Plugin directory not found. Please provide the plugin path."
-fi
-chmod +x ~/.claude/lynceus-statusline.sh
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/install.sh" < /dev/null
 ```
 
-2. Add the statusline configuration to `~/.claude/settings.json`:
+It copies the statusline script to `~/.claude/lynceus-statusline.sh` (the `jq`
+version, or the Python 3 version when `jq` is missing), backs up
+`~/.claude/settings.json`, and merges the `statusLine` setting into it. A
+`statusLine` that belongs to another tool is not replaced without consent. With
+`< /dev/null` the nickname prompt is skipped and an existing nickname is kept.
 
-Use `jq` to merge safely:
-```bash
-SETTINGS_FILE=~/.claude/settings.json
-if [ -f "$SETTINGS_FILE" ]; then
-  jq '. + {"statusLine": {"type": "command", "command": "~/.claude/lynceus-statusline.sh", "padding": 1, "refreshInterval": 10}}' \
-    "$SETTINGS_FILE" > /tmp/claude-settings-tmp.json && \
-    mv /tmp/claude-settings-tmp.json "$SETTINGS_FILE"
-else
-  echo '{"statusLine": {"type": "command", "command": "~/.claude/lynceus-statusline.sh", "padding": 1, "refreshInterval": 10}}' \
-    > "$SETTINGS_FILE"
-fi
-```
+If the script is not found, ask the user for the plugin path.
 
-3. Verify `jq` is installed (required dependency).
+2. Check the exit code.
 
-4. Restart Claude Code to apply changes.
+   **Exit code 2** means another tool's `statusLine` was found and kept. Show the
+   user the current setting the installer printed, explain that replacing it leaves
+   that setting only in the backup file, and ask whether to replace it. Only if the
+   user explicitly agrees, run:
+
+   ```bash
+   bash "${CLAUDE_PLUGIN_ROOT}/scripts/install.sh" --replace-statusline < /dev/null
+   ```
+
+   Never add `--replace-statusline` without that consent, not even to fix another
+   error. If the user declines, leave the setting alone and say that this
+   statusline is not active.
+
+   If the installer says it could not update `settings.json` (exit code 1), relay
+   the manual steps it printed. If it says neither `jq` nor Python 3 is available, tell the
+   user to install one of them and run it again.
+
+3. Restart Claude Code to apply changes.
 
 ## Troubleshooting
 
 - **Statusline not showing**: Check that `~/.claude/settings.json` has the
   `statusLine` field and restart Claude Code.
-- **Blank output**: Ensure `jq` is installed (`which jq`).
+- **Blank output**: Ensure `jq` or `python3` is installed. If you add or remove `jq`
+  later, run the installer again so the matching script is copied.
 - **Stale git info**: The script caches git data for 5 seconds. Wait a moment
   after switching branches.
 - **To remove**: Delete the `statusLine` field from `~/.claude/settings.json`

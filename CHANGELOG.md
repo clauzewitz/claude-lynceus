@@ -5,11 +5,34 @@
 
 ## [Unreleased]
 
+### Added
+- `install.sh` — 다른 도구의 `statusLine`이 있으면 현재 설정을 보여 주고 바꿀지 확인 (이전에는 알림 없이 덮어씀).
+  터미널 입력을 받을 수 없으면 바꾸지 않고 종료 코드 2로 끝나며, `--replace-statusline`을 붙이면 묻지 않고 바꿈.
+  설치 스킬은 사용자가 동의한 경우에만 이 옵션을 사용
+
 ### Changed
 - `release.sh` — 모든 확인에 y로 답하는 `--yes`(`-y`) 옵션과 GitHub 릴리스 생성 단계 추가, 새 버전 태그만 push,
   태그 메시지를 `vX.Y.Z`로 통일. 입력을 받을 수 없으면 커밋·태그를 만들기 전에 안내하고 중단.
   릴리스 커밋에는 `plugin.json`과 `CHANGELOG.md`만 담고, 미리 staged된 다른 파일은 staged 상태로 남김.
   push가 실패하면 "push 완료"로 넘어가지 않고 종료 코드 1로 중단
+- `install.sh` — jq가 없고 Python 3가 있으면 이 플러그인의 기존 `statusLine`을 jq가 있을 때처럼 갱신 (이전에는 수동 안내).
+  `settings.json`을 수정하지 못하면 추가할 내용을 출력하고 종료 코드 1로 끝남
+- 설치 스킬(`install`, `setup-statusline`)이 `install.sh`를 실행하도록 변경 — jq가 없으면 경량 버전을 설치
+- `uninstall.sh` — 설치할 때 추가한 닉네임(`env.CLAUDE_USER_NICK`)도 제거하고, jq가 없으면 Python 3로 `settings.json`을 수정.
+  설정을 먼저 제거하고, 제거하지 못하면 스크립트와 캐시를 삭제하지 않은 채 직접 지울 항목을 출력하고 종료 코드 1로 끝남
+
+### Fixed
+- `install.sh`, `uninstall.sh` — `settings.json`이 심볼릭 링크이면 링크가 일반 파일로 바뀌고 원본은 수정되지 않던 문제.
+  링크를 유지하고 원본을 수정하며, 백업은 `~/.claude`에 만듦
+- `install.sh` — jq 없이 기존 `settings.json`에 설치하면 닉네임이 저장되지 않는데도 저장된 것처럼 안내하던 문제.
+  Python 3로 병합해 저장하고, 저장하지 못하면 그 사실과 직접 추가하는 방법을 안내
+- `install.sh` — jq 없이 설치할 때 중첩 객체나 빈 객체가 있는 `settings.json`을 망가뜨릴 수 있던 문제
+- `install.sh` — 올바르지 않은 `settings.json`인데도 "업데이트 완료"로 안내하던 문제
+- `install.sh` — 닉네임의 따옴표·역슬래시가 사라지거나 설치가 중단되던 문제
+- `install.sh` — 경량 모드 설명과 표시 예시를 실제 동작에 맞게 수정하고, jq와 Python 3가 모두 없으면 안내
+- `uninstall.sh` — 다른 도구의 `statusLine`까지 지우던 문제. 이 플러그인의 스크립트를 실행하는 경우만 제거
+- `uninstall.sh` — `settings.json`이 올바르지 않아 제거하지 못했는데도 "제거 완료"로 안내하던 문제
+- 스킬이 플러그인 경로를 `find`로 추측하지 않고 `${CLAUDE_PLUGIN_ROOT}`를 사용
 
 ## [3.6.0] - 2026-12-22
 
