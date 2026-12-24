@@ -343,6 +343,7 @@ claude-lynceus/
 │       └── SKILL.md                 # /claude-lynceus:uninstall
 ├── CHANGELOG.md                     # 버전별 변경 이력
 ├── .gitignore
+├── LICENSE                          # MIT 라이선스
 └── README.md
 ```
 

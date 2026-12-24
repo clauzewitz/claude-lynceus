@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- `install.sh` — 플러그인 경로에 공백이 있으면 끝에 안내하는 제거 명령을 그대로 실행할 수 없던 문제
+- `setup-statusline` 스킬 — 제거 방법으로 `statusLine` 항목만 지우게 해 닉네임과 스크립트가 남던 안내를 `uninstall.sh` 실행으로 수정
+
 ## [3.6.1] - 2026-12-24
 
 ### Added

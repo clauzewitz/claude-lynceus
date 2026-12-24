@@ -419,7 +419,7 @@ elif [ "$KEEP_STATUSLINE" = true ]; then
   echo "   나중에 적용하려면 (기존 statusLine은 백업에만 남습니다):"
   echo "   bash \"$PLUGIN_ROOT/scripts/install.sh\" --replace-statusline"
   echo ""
-  echo "   제거하려면: bash $PLUGIN_ROOT/scripts/uninstall.sh"
+  echo "   제거하려면: bash \"$PLUGIN_ROOT/scripts/uninstall.sh\""
   if [ "$NO_INPUT" = true ]; then
     exit 2
   fi
@@ -450,7 +450,7 @@ elif [ -f "$DEST_SCRIPT" ] && [ -x "$DEST_SCRIPT" ]; then
     echo '   "env": { "CLAUDE_USER_NICK": "내닉네임" }'
   fi
   echo ""
-  echo "   제거하려면: bash $PLUGIN_ROOT/scripts/uninstall.sh"
+  echo "   제거하려면: bash \"$PLUGIN_ROOT/scripts/uninstall.sh\""
 else
   fail "설치에 실패했습니다. 스크립트를 확인해 주세요."
 fi

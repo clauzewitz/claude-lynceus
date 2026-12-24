@@ -74,5 +74,5 @@ If the script is not found, ask the user for the plugin path.
   later, run the installer again so the matching script is copied.
 - **Stale git info**: The script caches git data for 5 seconds. Wait a moment
   after switching branches.
-- **To remove**: Delete the `statusLine` field from `~/.claude/settings.json`
-  and restart Claude Code.
+- **To remove**: Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/uninstall.sh"` (or use
+  `/claude-lynceus:uninstall`) and restart Claude Code.
