@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [3.6.1] - 2026-12-24
+
 ### Added
 - `install.sh` — 다른 도구의 `statusLine`이 있으면 현재 설정을 보여 주고 바꿀지 확인 (이전에는 알림 없이 덮어씀).
   터미널 입력을 받을 수 없으면 바꾸지 않고 종료 코드 2로 끝나며, `--replace-statusline`을 붙이면 묻지 않고 바꿈.
@@ -210,7 +212,8 @@
 - `/session-status:status` 슬래시 명령어
 - `skills/session-status/SKILL.md` 스킬 정의
 
-[Unreleased]: https://github.com/clauzewitz/claude-lynceus/compare/v3.6.0...HEAD
+[Unreleased]: https://github.com/clauzewitz/claude-lynceus/compare/v3.6.1...HEAD
+[3.6.1]: https://github.com/clauzewitz/claude-lynceus/compare/v3.6.0...v3.6.1
 [3.6.0]: https://github.com/clauzewitz/claude-lynceus/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/clauzewitz/claude-lynceus/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/clauzewitz/claude-lynceus/compare/v3.4.2...v3.5.0
